@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { ChevronRight, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { BottomNav, type NavTab } from './components/BottomNav';
 import { ChairsPromoBanner } from './components/ChairsPromoBanner';
@@ -96,6 +96,22 @@ export default function App() {
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems]
   );
+
+  const cartTotalAmount = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + item.product.numericPrice * item.quantity,
+        0
+      ),
+    [cartItems]
+  );
+
+  const previewThumbItems = useMemo(
+    () => [...cartItems].reverse().slice(0, 2),
+    [cartItems]
+  );
+
+  const latestCartItem = cartItems[cartItems.length - 1];
 
   const favoriteProducts = useMemo(
     () =>
@@ -453,7 +469,7 @@ export default function App() {
             }
           />
 
-          <main className="flex-1 pb-[96px]">
+          <main className={isOpt2 ? 'flex-1 pb-[162px]' : 'flex-1 pb-[96px]'}>
             {/* Immediate live search results below search bar for Option 2 */}
             <AnimatePresence>
               {isOpt2 && searchQuery.trim().length > 0 && (
@@ -949,6 +965,62 @@ export default function App() {
             </div>
           </div>
         </main>
+            {isOpt2 && (
+              <div className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[332px] pointer-events-none flex justify-center">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setCartOpen(true)}
+                  aria-label={`View cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}, BHD ${cartTotalAmount.toFixed(3)}`}
+                  className="pointer-events-auto w-full rounded-full bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_10px_28px_rgba(13,14,18,0.16)] pl-2.5 pr-4 py-2 flex items-center gap-2.5 text-left hover:shadow-[0_14px_32px_rgba(13,14,18,0.2)] transition-shadow"
+                >
+                  {previewThumbItems.length > 0 ? (
+                    <div className="flex items-center -space-x-2 shrink-0">
+                      {previewThumbItems.map((item, i) => (
+                        <div
+                          key={item.product.id}
+                          style={{ zIndex: previewThumbItems.length - i }}
+                          className="w-9 h-9 rounded-[10px] bg-white border border-black/[0.08] shadow-[0_1px_4px_rgba(13,14,18,0.08)] overflow-hidden p-0.5 flex items-center justify-center"
+                        >
+                          <img
+                            src={item.product.image}
+                            alt={item.product.shortName ?? item.product.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain rounded-[7px]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="w-9 h-9 rounded-[10px] bg-[#F3F4F6] border border-black/[0.06] flex items-center justify-center text-[#4B5563] shrink-0">
+                      <ShoppingBag className="w-4 h-4" strokeWidth={2} />
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-1 min-w-0">
+                      <span className="text-[14px] font-bold tracking-[-0.015em] text-[#0D0E12] leading-tight shrink-0">
+                        View cart
+                      </span>
+                      {latestCartItem && (
+                        <span className="text-[11px] font-medium text-[#6B7280] truncate">
+                          · {latestCartItem.product.shortName ?? latestCartItem.product.name}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[12px] font-medium text-[#4B5563] leading-tight mt-0.5 tabular-nums truncate">
+                      {cartCount} {cartCount === 1 ? 'item' : 'items'} · BHD{' '}
+                      {cartTotalAmount.toFixed(3)}
+                    </p>
+                  </div>
+
+                  <ChevronRight
+                    className="w-4 h-4 text-[#4B5563] shrink-0"
+                    strokeWidth={2.2}
+                  />
+                </motion.button>
+              </div>
+            )}
             </>
           )}
 
@@ -975,7 +1047,9 @@ export default function App() {
               exit={{ opacity: 0, y: 10, scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 450, damping: 30 }}
               className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0D0E12] text-white text-[12.5px] font-medium shadow-lg whitespace-nowrap pointer-events-none ${
-                screenMode === 'option2-listing' ? 'bottom-[156px]' : 'bottom-[86px]'
+                (screenMode === 'homepage' && isOpt2) || screenMode === 'option2-listing'
+                  ? 'bottom-[156px]'
+                  : 'bottom-[86px]'
               }`}
             >
               {toastMessage}
