@@ -1,0 +1,8 @@
+{
+  "name": "Remix Master Production",
+  "description": "Master Production mobile e-commerce homepage for PC hardware, peripherals, and gaming gear.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
