@@ -3,15 +3,19 @@ import {
   ArrowLeft,
   ArrowUpDown,
   Check,
+  ChevronRight,
+  Minus,
   Package,
   Plus,
   Search,
+  ShoppingBag,
   SlidersHorizontal,
   Tag,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { OPTION2_LISTING_PRODUCTS, type Product } from '../data/homepageData';
+import type { CartItem } from './InteractiveSheets';
 import { TrustAndHelpSection } from './TrustAndHelpSection';
 
 export type Option2ListingCategory =
@@ -83,8 +87,11 @@ const SORT_OPTIONS: { id: Option2Sort; label: string; shortLabel: string }[] = [
 interface Option2ListingPageProps {
   initialCategory?: Option2ListingCategory;
   initialBrand?: string;
+  cartItems: CartItem[];
   onBackToHomepage: () => void;
   onAddToCart: (product: Product) => void;
+  onUpdateCartQty: (id: string, delta: number) => void;
+  onOpenCart: () => void;
   onOpenProduct: (product: Product) => void;
   onContactAction: (method: 'WhatsApp' | 'Call') => void;
   onShowToast: (msg: string) => void;
@@ -133,8 +140,11 @@ function getCardBadgeColor(product: Product) {
 export function Option2ListingPage({
   initialCategory = 'all',
   initialBrand = 'All',
+  cartItems,
   onBackToHomepage,
   onAddToCart,
+  onUpdateCartQty,
+  onOpenCart,
   onOpenProduct,
   onContactAction,
   onShowToast,
@@ -229,6 +239,35 @@ export function Option2ListingPage({
     setSearchQuery('');
     onShowToast('Filters reset');
   };
+
+  const cartQtyById = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of cartItems) {
+      map[item.product.id] = item.quantity;
+    }
+    return map;
+  }, [cartItems]);
+
+  const totalCartQty = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    [cartItems]
+  );
+
+  const totalCartAmount = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + item.product.numericPrice * item.quantity,
+        0
+      ),
+    [cartItems]
+  );
+
+  const previewThumbItems = useMemo(
+    () => [...cartItems].reverse().slice(0, 2),
+    [cartItems]
+  );
+
+  const latestCartItem = cartItems[cartItems.length - 1];
 
   const handleQuickAdd = (e: React.MouseEvent, product: Product) => {
     e.stopPropagation();
@@ -329,7 +368,7 @@ export function Option2ListingPage({
         </AnimatePresence>
       </header>
 
-      <main className="flex-1 pb-[96px]">
+      <main className="flex-1 pb-[162px]">
         {/* Horizontal Pill Filter Row matching reference: Filter | Sort by | Discount / Special Offers */}
         <section
           aria-label="Catalog filters"
@@ -456,6 +495,7 @@ export function Option2ListingPage({
             <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
               {filteredProducts.map((product, idx) => {
                 const isJustAdded = justAddedId === product.id;
+                const cartQty = cartQtyById[product.id] ?? 0;
                 const imgFailed = Boolean(failedImages[product.id]);
                 const pillLabel = product.discountBadge ?? product.badge;
 
@@ -511,31 +551,66 @@ export function Option2ListingPage({
                           {pillLabel}
                         </span>
 
-                        {/* Bottom-right floating circular + Quick-Add button */}
-                        <motion.button
-                          type="button"
-                          whileTap={product.inStock ? { scale: 0.85 } : undefined}
-                          onClick={(e) => handleQuickAdd(e, product)}
-                          disabled={!product.inStock}
-                          aria-label={
-                            product.inStock
-                              ? `Add ${product.name} to cart`
-                              : `${product.name} is out of stock`
-                          }
-                          className={`absolute bottom-1.5 right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-[0_2px_8px_rgba(13,14,18,0.16)] border transition-colors ${
-                            !product.inStock
-                              ? 'bg-white/85 border-black/[0.06] text-[#9CA3AF] cursor-not-allowed'
-                              : isJustAdded
-                              ? 'bg-[#DC1E2D] border-[#DC1E2D] text-white'
-                              : 'bg-white border-black/[0.06] text-[#0D0E12] hover:bg-[#DC1E2D] hover:text-white hover:border-[#DC1E2D]'
-                          }`}
-                        >
-                          {isJustAdded ? (
-                            <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-                          ) : (
-                            <Plus className="w-4 h-4" strokeWidth={2.2} />
-                          )}
-                        </motion.button>
+                        {/* Bottom-right floating Quick-Add / Quantity Stepper */}
+                        {cartQty > 0 && product.inStock ? (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute bottom-1.5 right-1.5 h-7 sm:h-8 px-1.5 rounded-full bg-white shadow-[0_2px_10px_rgba(13,14,18,0.16)] border border-black/[0.08] flex items-center gap-1"
+                          >
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.85 }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onUpdateCartQty(product.id, -1);
+                              }}
+                              aria-label={`Decrease quantity of ${product.name}`}
+                              className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[#0D0E12] hover:bg-[#F3F4F6] transition-colors"
+                            >
+                              <Minus className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.2} />
+                            </motion.button>
+                            <span className="min-w-[14px] text-center text-[11.5px] sm:text-[12px] font-bold text-[#0D0E12] tabular-nums select-none">
+                              {cartQty}
+                            </span>
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.85 }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onAddToCart(product);
+                              }}
+                              aria-label={`Increase quantity of ${product.name}`}
+                              className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[#0D0E12] hover:bg-[#DC1E2D] hover:text-white transition-colors"
+                            >
+                              <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.2} />
+                            </motion.button>
+                          </div>
+                        ) : (
+                          <motion.button
+                            type="button"
+                            whileTap={product.inStock ? { scale: 0.85 } : undefined}
+                            onClick={(e) => handleQuickAdd(e, product)}
+                            disabled={!product.inStock}
+                            aria-label={
+                              product.inStock
+                                ? `Add ${product.name} to cart`
+                                : `${product.name} is out of stock`
+                            }
+                            className={`absolute bottom-1.5 right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-[0_2px_8px_rgba(13,14,18,0.16)] border transition-colors ${
+                              !product.inStock
+                                ? 'bg-white/85 border-black/[0.06] text-[#9CA3AF] cursor-not-allowed'
+                                : isJustAdded
+                                ? 'bg-[#DC1E2D] border-[#DC1E2D] text-white'
+                                : 'bg-white border-black/[0.06] text-[#0D0E12] hover:bg-[#DC1E2D] hover:text-white hover:border-[#DC1E2D]'
+                            }`}
+                          >
+                            {isJustAdded ? (
+                              <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                            ) : (
+                              <Plus className="w-4 h-4" strokeWidth={2.2} />
+                            )}
+                          </motion.button>
+                        )}
                       </div>
 
                       {/* 2-line Product Title */}
@@ -567,6 +642,62 @@ export function Option2ListingPage({
           <TrustAndHelpSection variant="option2" onContactAction={onContactAction} />
         </div>
       </main>
+
+      {/* Permanently Visible Floating View Cart Pill directly above the BottomNav footer */}
+      <div className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[332px] pointer-events-none flex justify-center">
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.97 }}
+          onClick={onOpenCart}
+          aria-label={`View cart, ${totalCartQty} ${totalCartQty === 1 ? 'item' : 'items'}, BHD ${totalCartAmount.toFixed(3)}`}
+          className="pointer-events-auto w-full rounded-full bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_10px_28px_rgba(13,14,18,0.16)] pl-2.5 pr-4 py-2 flex items-center gap-2.5 text-left hover:shadow-[0_14px_32px_rgba(13,14,18,0.2)] transition-shadow"
+        >
+          {previewThumbItems.length > 0 ? (
+            <div className="flex items-center -space-x-2 shrink-0">
+              {previewThumbItems.map((item, i) => (
+                <div
+                  key={item.product.id}
+                  style={{ zIndex: previewThumbItems.length - i }}
+                  className="w-9 h-9 rounded-[10px] bg-white border border-black/[0.08] shadow-[0_1px_4px_rgba(13,14,18,0.08)] overflow-hidden p-0.5 flex items-center justify-center"
+                >
+                  <img
+                    src={item.product.image}
+                    alt={item.product.shortName ?? item.product.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain rounded-[7px]"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="w-9 h-9 rounded-[10px] bg-[#F3F4F6] border border-black/[0.06] flex items-center justify-center text-[#4B5563] shrink-0">
+              <ShoppingBag className="w-4 h-4" strokeWidth={2} />
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline gap-1 min-w-0">
+              <span className="text-[14px] font-bold tracking-[-0.015em] text-[#0D0E12] leading-tight shrink-0">
+                View cart
+              </span>
+              {latestCartItem && (
+                <span className="text-[11px] font-medium text-[#6B7280] truncate">
+                  · {latestCartItem.product.shortName ?? latestCartItem.product.name}
+                </span>
+              )}
+            </div>
+            <p className="text-[12px] font-medium text-[#4B5563] leading-tight mt-0.5 tabular-nums truncate">
+              {totalCartQty} {totalCartQty === 1 ? 'item' : 'items'} · BHD{' '}
+              {totalCartAmount.toFixed(3)}
+            </p>
+          </div>
+
+          <ChevronRight
+            className="w-4 h-4 text-[#4B5563] shrink-0"
+            strokeWidth={2.2}
+          />
+        </motion.button>
+      </div>
 
       {/* Filter Bottom Sheet */}
       <AnimatePresence>

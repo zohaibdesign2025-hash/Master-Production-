@@ -411,11 +411,14 @@ export default function App() {
               key={`${opt2ListingCategory}-${opt2ListingBrand}`}
               initialCategory={opt2ListingCategory}
               initialBrand={opt2ListingBrand}
+              cartItems={cartItems}
               onBackToHomepage={() => {
                 setVariant('option2');
                 setScreenMode('homepage');
               }}
               onAddToCart={(p) => handleAddToCart(p)}
+              onUpdateCartQty={handleUpdateQty}
+              onOpenCart={() => setCartOpen(true)}
               onOpenProduct={(p) => openOption2Pdp(p, 'option2-listing')}
               onContactAction={handleContactAction}
               onShowToast={showToast}
@@ -971,7 +974,9 @@ export default function App() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-              className="fixed bottom-[86px] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0D0E12] text-white text-[12.5px] font-medium shadow-lg whitespace-nowrap pointer-events-none"
+              className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0D0E12] text-white text-[12.5px] font-medium shadow-lg whitespace-nowrap pointer-events-none ${
+                screenMode === 'option2-listing' ? 'bottom-[156px]' : 'bottom-[86px]'
+              }`}
             >
               {toastMessage}
             </motion.div>
