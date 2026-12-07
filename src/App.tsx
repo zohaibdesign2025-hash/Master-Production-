@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronRight, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { BestSellerSection } from './components/BestSellerSection';
 import { BottomNav, type NavTab } from './components/BottomNav';
 import { ChairsPromoBanner } from './components/ChairsPromoBanner';
 import {
@@ -33,7 +34,10 @@ import {
   KEYBOARD_PRODUCTS,
   MOUSE_PRODUCTS,
   NEW_ARRIVALS_PRODUCTS,
+  OPTION2_BEST_SELLER_PRODUCTS,
   OPTION2_LISTING_PRODUCTS,
+  OPTION2_NEW_ARRIVALS_CAROUSEL_PRODUCTS,
+  OPTION2_NEW_ITEMS_PRODUCTS,
   OPTION2_PDP_FEATURED_PRODUCT,
   type BrandItem,
   type CategoryItem,
@@ -96,6 +100,14 @@ export default function App() {
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems]
   );
+
+  const cartQtyById = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of cartItems) {
+      map[item.product.id] = item.quantity;
+    }
+    return map;
+  }, [cartItems]);
 
   const cartTotalAmount = useMemo(
     () =>
@@ -469,7 +481,7 @@ export default function App() {
             }
           />
 
-          <main className={isOpt2 ? 'flex-1 pb-[162px]' : 'flex-1 pb-[96px]'}>
+          <main className={isOpt2 && cartCount > 0 ? 'flex-1 pb-[162px]' : 'flex-1 pb-[96px]'}>
             {/* Immediate live search results below search bar for Option 2 */}
             <AnimatePresence>
               {isOpt2 && searchQuery.trim().length > 0 && (
@@ -508,8 +520,10 @@ export default function App() {
                           variant={variant}
                           index={idx}
                           isFavorite={favoriteIds.includes(product.id)}
+                          cartQuantity={cartQtyById[product.id] ?? 0}
                           onToggleFavorite={handleToggleFavorite}
                           onAddToCart={handleAddToCart}
+                          onUpdateCartQty={handleUpdateQty}
                           onOpenProduct={(p) => openOption2Pdp(p, 'homepage')}
                         />
                       ))}
@@ -699,8 +713,10 @@ export default function App() {
                           variant={variant}
                           index={idx}
                           isFavorite={favoriteIds.includes(product.id)}
+                          cartQuantity={cartQtyById[product.id] ?? 0}
                           onToggleFavorite={handleToggleFavorite}
                           onAddToCart={handleAddToCart}
+                          onUpdateCartQty={handleUpdateQty}
                           onOpenProduct={(p) => openOption2Pdp(p, 'homepage')}
                         />
                       ))}
@@ -754,8 +770,10 @@ export default function App() {
                             variant={variant}
                             index={idx}
                             isFavorite={favoriteIds.includes(product.id)}
+                            cartQuantity={cartQtyById[product.id] ?? 0}
                             onToggleFavorite={handleToggleFavorite}
                             onAddToCart={handleAddToCart}
+                            onUpdateCartQty={handleUpdateQty}
                             onOpenProduct={(p) => setQuickViewProduct(p)}
                           />
                         ))}
@@ -797,8 +815,10 @@ export default function App() {
                         variant={variant}
                         index={idx}
                         isFavorite={favoriteIds.includes(product.id)}
+                        cartQuantity={cartQtyById[product.id] ?? 0}
                         onToggleFavorite={handleToggleFavorite}
                         onAddToCart={handleAddToCart}
+                        onUpdateCartQty={handleUpdateQty}
                         onOpenProduct={(p) =>
                           isOpt2 ? openOption2Pdp(p, 'homepage') : setQuickViewProduct(p)
                         }
@@ -846,8 +866,10 @@ export default function App() {
                       variant={variant}
                       index={idx}
                       isFavorite={favoriteIds.includes(product.id)}
+                      cartQuantity={cartQtyById[product.id] ?? 0}
                       onToggleFavorite={handleToggleFavorite}
                       onAddToCart={handleAddToCart}
+                      onUpdateCartQty={handleUpdateQty}
                       onOpenProduct={(p) =>
                         isOpt2 ? openOption2Pdp(p, 'homepage') : setQuickViewProduct(p)
                       }
@@ -899,8 +921,10 @@ export default function App() {
                         variant={variant}
                         index={idx}
                         isFavorite={favoriteIds.includes(product.id)}
+                        cartQuantity={cartQtyById[product.id] ?? 0}
                         onToggleFavorite={handleToggleFavorite}
                         onAddToCart={handleAddToCart}
+                        onUpdateCartQty={handleUpdateQty}
                         onOpenProduct={(p) =>
                           isOpt2 ? openOption2Pdp(p, 'homepage') : setQuickViewProduct(p)
                         }
@@ -937,8 +961,10 @@ export default function App() {
                       variant={variant}
                       index={idx}
                       isFavorite={favoriteIds.includes(product.id)}
+                      cartQuantity={cartQtyById[product.id] ?? 0}
                       onToggleFavorite={handleToggleFavorite}
                       onAddToCart={handleAddToCart}
+                      onUpdateCartQty={handleUpdateQty}
                       onOpenProduct={(p) =>
                         isOpt2 ? openOption2Pdp(p, 'homepage') : setQuickViewProduct(p)
                       }
@@ -946,6 +972,57 @@ export default function App() {
                   ))}
                 </div>
               </section>
+            )}
+
+            {/* New Items — 2-visible horizontal scroller */}
+            {showAll && isOpt2 && (
+              <BestSellerSection
+                id="section-new-items"
+                title="New Items"
+                products={filterStock(OPTION2_NEW_ITEMS_PRODUCTS)}
+                variant={variant}
+                favoriteIds={favoriteIds}
+                cartQtyById={cartQtyById}
+                onToggleFavorite={handleToggleFavorite}
+                onAddToCart={handleAddToCart}
+                onUpdateCartQty={handleUpdateQty}
+                onOpenProduct={(p) => openOption2Pdp(p, 'homepage')}
+                onViewMore={() => openOption2Listing('Latest')}
+              />
+            )}
+
+            {/* Best Sellers — 2-visible horizontal scroller */}
+            {showAll && isOpt2 && (
+              <BestSellerSection
+                id="section-best-sellers"
+                title="Best Sellers"
+                products={filterStock(OPTION2_BEST_SELLER_PRODUCTS)}
+                variant={variant}
+                favoriteIds={favoriteIds}
+                cartQtyById={cartQtyById}
+                onToggleFavorite={handleToggleFavorite}
+                onAddToCart={handleAddToCart}
+                onUpdateCartQty={handleUpdateQty}
+                onOpenProduct={(p) => openOption2Pdp(p, 'homepage')}
+                onViewMore={() => openOption2Listing('Ready PC & Offers')}
+              />
+            )}
+
+            {/* New Arrivals — 2-visible horizontal scroller */}
+            {showAll && isOpt2 && (
+              <BestSellerSection
+                id="section-new-arrivals-scroller"
+                title="New Arrivals"
+                products={filterStock(OPTION2_NEW_ARRIVALS_CAROUSEL_PRODUCTS)}
+                variant={variant}
+                favoriteIds={favoriteIds}
+                cartQtyById={cartQtyById}
+                onToggleFavorite={handleToggleFavorite}
+                onAddToCart={handleAddToCart}
+                onUpdateCartQty={handleUpdateQty}
+                onOpenProduct={(p) => openOption2Pdp(p, 'homepage')}
+                onViewMore={() => openOption2Listing('New Arrivals')}
+              />
             )}
 
             {/* Shop by Brand */}
@@ -965,16 +1042,22 @@ export default function App() {
             </div>
           </div>
         </main>
-            {isOpt2 && (
-              <div className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[332px] pointer-events-none flex justify-center">
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => setCartOpen(true)}
-                  aria-label={`View cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}, BHD ${cartTotalAmount.toFixed(3)}`}
-                  className="pointer-events-auto w-full rounded-full bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_10px_28px_rgba(13,14,18,0.16)] pl-2.5 pr-4 py-2 flex items-center gap-2.5 text-left hover:shadow-[0_14px_32px_rgba(13,14,18,0.2)] transition-shadow"
+            <AnimatePresence>
+              {isOpt2 && cartCount > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 18, scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                  className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[332px] pointer-events-none flex justify-center"
                 >
-                  {previewThumbItems.length > 0 ? (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => setCartOpen(true)}
+                    aria-label={`View cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}, BHD ${cartTotalAmount.toFixed(3)}`}
+                    className="pointer-events-auto w-full rounded-full bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_10px_28px_rgba(13,14,18,0.16)] pl-2.5 pr-4 py-2 flex items-center gap-2.5 text-left hover:shadow-[0_14px_32px_rgba(13,14,18,0.2)] transition-shadow"
+                  >
                     <div className="flex items-center -space-x-2 shrink-0">
                       {previewThumbItems.map((item, i) => (
                         <div
@@ -991,36 +1074,32 @@ export default function App() {
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <div className="w-9 h-9 rounded-[10px] bg-[#F3F4F6] border border-black/[0.06] flex items-center justify-center text-[#4B5563] shrink-0">
-                      <ShoppingBag className="w-4 h-4" strokeWidth={2} />
-                    </div>
-                  )}
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1 min-w-0">
-                      <span className="text-[14px] font-bold tracking-[-0.015em] text-[#0D0E12] leading-tight shrink-0">
-                        View cart
-                      </span>
-                      {latestCartItem && (
-                        <span className="text-[11px] font-medium text-[#6B7280] truncate">
-                          · {latestCartItem.product.shortName ?? latestCartItem.product.name}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline gap-1 min-w-0">
+                        <span className="text-[14px] font-bold tracking-[-0.015em] text-[#0D0E12] leading-tight shrink-0">
+                          View cart
                         </span>
-                      )}
+                        {latestCartItem && (
+                          <span className="text-[11px] font-medium text-[#6B7280] truncate">
+                            · {latestCartItem.product.shortName ?? latestCartItem.product.name}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[12px] font-medium text-[#4B5563] leading-tight mt-0.5 tabular-nums truncate">
+                        {cartCount} {cartCount === 1 ? 'item' : 'items'} · BHD{' '}
+                        {cartTotalAmount.toFixed(3)}
+                      </p>
                     </div>
-                    <p className="text-[12px] font-medium text-[#4B5563] leading-tight mt-0.5 tabular-nums truncate">
-                      {cartCount} {cartCount === 1 ? 'item' : 'items'} · BHD{' '}
-                      {cartTotalAmount.toFixed(3)}
-                    </p>
-                  </div>
 
-                  <ChevronRight
-                    className="w-4 h-4 text-[#4B5563] shrink-0"
-                    strokeWidth={2.2}
-                  />
-                </motion.button>
-              </div>
-            )}
+                    <ChevronRight
+                      className="w-4 h-4 text-[#4B5563] shrink-0"
+                      strokeWidth={2.2}
+                    />
+                  </motion.button>
+                </motion.div>
+              )}
+            </AnimatePresence>
             </>
           )}
 
@@ -1047,7 +1126,7 @@ export default function App() {
               exit={{ opacity: 0, y: 10, scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 450, damping: 30 }}
               className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#0D0E12] text-white text-[12.5px] font-medium shadow-lg whitespace-nowrap pointer-events-none ${
-                (screenMode === 'homepage' && isOpt2) || screenMode === 'option2-listing'
+                cartCount > 0 && ((screenMode === 'homepage' && isOpt2) || screenMode === 'option2-listing')
                   ? 'bottom-[156px]'
                   : 'bottom-[86px]'
               }`}

@@ -8,7 +8,6 @@ import {
   Package,
   Plus,
   Search,
-  ShoppingBag,
   SlidersHorizontal,
   Tag,
   X,
@@ -368,7 +367,7 @@ export function Option2ListingPage({
         </AnimatePresence>
       </header>
 
-      <main className="flex-1 pb-[162px]">
+      <main className={totalCartQty > 0 ? 'flex-1 pb-[162px]' : 'flex-1 pb-[104px]'}>
         {/* Horizontal Pill Filter Row matching reference: Filter | Sort by | Discount / Special Offers */}
         <section
           aria-label="Catalog filters"
@@ -643,61 +642,65 @@ export function Option2ListingPage({
         </div>
       </main>
 
-      {/* Permanently Visible Floating View Cart Pill directly above the BottomNav footer */}
-      <div className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[332px] pointer-events-none flex justify-center">
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.97 }}
-          onClick={onOpenCart}
-          aria-label={`View cart, ${totalCartQty} ${totalCartQty === 1 ? 'item' : 'items'}, BHD ${totalCartAmount.toFixed(3)}`}
-          className="pointer-events-auto w-full rounded-full bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_10px_28px_rgba(13,14,18,0.16)] pl-2.5 pr-4 py-2 flex items-center gap-2.5 text-left hover:shadow-[0_14px_32px_rgba(13,14,18,0.2)] transition-shadow"
-        >
-          {previewThumbItems.length > 0 ? (
-            <div className="flex items-center -space-x-2 shrink-0">
-              {previewThumbItems.map((item, i) => (
-                <div
-                  key={item.product.id}
-                  style={{ zIndex: previewThumbItems.length - i }}
-                  className="w-9 h-9 rounded-[10px] bg-white border border-black/[0.08] shadow-[0_1px_4px_rgba(13,14,18,0.08)] overflow-hidden p-0.5 flex items-center justify-center"
-                >
-                  <img
-                    src={item.product.image}
-                    alt={item.product.shortName ?? item.product.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain rounded-[7px]"
-                  />
+      {/* Floating View Cart Pill — visible only when at least 1 item is in cart */}
+      <AnimatePresence>
+        {totalCartQty > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="fixed bottom-[calc(90px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[332px] pointer-events-none flex justify-center"
+          >
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={onOpenCart}
+              aria-label={`View cart, ${totalCartQty} ${totalCartQty === 1 ? 'item' : 'items'}, BHD ${totalCartAmount.toFixed(3)}`}
+              className="pointer-events-auto w-full rounded-full bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_10px_28px_rgba(13,14,18,0.16)] pl-2.5 pr-4 py-2 flex items-center gap-2.5 text-left hover:shadow-[0_14px_32px_rgba(13,14,18,0.2)] transition-shadow"
+            >
+              <div className="flex items-center -space-x-2 shrink-0">
+                {previewThumbItems.map((item, i) => (
+                  <div
+                    key={item.product.id}
+                    style={{ zIndex: previewThumbItems.length - i }}
+                    className="w-9 h-9 rounded-[10px] bg-white border border-black/[0.08] shadow-[0_1px_4px_rgba(13,14,18,0.08)] overflow-hidden p-0.5 flex items-center justify-center"
+                  >
+                    <img
+                      src={item.product.image}
+                      alt={item.product.shortName ?? item.product.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain rounded-[7px]"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-1 min-w-0">
+                  <span className="text-[14px] font-bold tracking-[-0.015em] text-[#0D0E12] leading-tight shrink-0">
+                    View cart
+                  </span>
+                  {latestCartItem && (
+                    <span className="text-[11px] font-medium text-[#6B7280] truncate">
+                      · {latestCartItem.product.shortName ?? latestCartItem.product.name}
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="w-9 h-9 rounded-[10px] bg-[#F3F4F6] border border-black/[0.06] flex items-center justify-center text-[#4B5563] shrink-0">
-              <ShoppingBag className="w-4 h-4" strokeWidth={2} />
-            </div>
-          )}
+                <p className="text-[12px] font-medium text-[#4B5563] leading-tight mt-0.5 tabular-nums truncate">
+                  {totalCartQty} {totalCartQty === 1 ? 'item' : 'items'} · BHD{' '}
+                  {totalCartAmount.toFixed(3)}
+                </p>
+              </div>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-1 min-w-0">
-              <span className="text-[14px] font-bold tracking-[-0.015em] text-[#0D0E12] leading-tight shrink-0">
-                View cart
-              </span>
-              {latestCartItem && (
-                <span className="text-[11px] font-medium text-[#6B7280] truncate">
-                  · {latestCartItem.product.shortName ?? latestCartItem.product.name}
-                </span>
-              )}
-            </div>
-            <p className="text-[12px] font-medium text-[#4B5563] leading-tight mt-0.5 tabular-nums truncate">
-              {totalCartQty} {totalCartQty === 1 ? 'item' : 'items'} · BHD{' '}
-              {totalCartAmount.toFixed(3)}
-            </p>
-          </div>
-
-          <ChevronRight
-            className="w-4 h-4 text-[#4B5563] shrink-0"
-            strokeWidth={2.2}
-          />
-        </motion.button>
-      </div>
+              <ChevronRight
+                className="w-4 h-4 text-[#4B5563] shrink-0"
+                strokeWidth={2.2}
+              />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Filter Bottom Sheet */}
       <AnimatePresence>

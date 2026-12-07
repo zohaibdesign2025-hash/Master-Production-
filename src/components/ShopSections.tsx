@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   BRANDS,
@@ -261,6 +262,13 @@ interface BrandSectionProps {
   onViewMore: () => void;
 }
 
+const OPTION2_BRAND_PAGES: BrandItem[][] = [
+  OPTION2_BRANDS.slice(0, 3),
+  OPTION2_BRANDS.slice(3, 6),
+  OPTION2_BRANDS.slice(6, 9),
+  OPTION2_BRANDS.slice(9, 12),
+];
+
 export function BrandSection({
   variant = 'option2',
   selectedBrand,
@@ -270,6 +278,30 @@ export function BrandSection({
   const isOpt2 = variant === 'option2';
   const isOpt3 = variant === 'option3';
   const isOpt4 = variant === 'option4';
+  const brandTrackRef = useRef<HTMLDivElement | null>(null);
+  const [activeBrandPage, setActiveBrandPage] = useState(0);
+
+  const handleBrandScroll = () => {
+    const el = brandTrackRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const nextPage = Math.max(
+      0,
+      Math.min(OPTION2_BRAND_PAGES.length - 1, Math.round(el.scrollLeft / el.clientWidth))
+    );
+    if (nextPage !== activeBrandPage) {
+      setActiveBrandPage(nextPage);
+    }
+  };
+
+  const handleDotClick = (pageIndex: number) => {
+    const el = brandTrackRef.current;
+    setActiveBrandPage(pageIndex);
+    if (!el) return;
+    el.scrollTo({
+      left: pageIndex * el.clientWidth,
+      behavior: 'smooth',
+    });
+  };
 
   if (isOpt2) {
     return (
@@ -282,51 +314,91 @@ export function BrandSection({
           Shop By Brand
         </h2>
 
-        <div className="grid grid-cols-3 gap-2.5">
-          {OPTION2_BRANDS.map((brand, idx) => {
-            const isSelected = selectedBrand === brand.id;
-            return (
-              <motion.button
-                key={brand.id}
-                type="button"
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{
-                  duration: 0.3,
-                  delay: (idx % 3) * 0.04,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => onSelectBrand(brand)}
-                aria-label={brand.name}
-                className={`bg-white rounded-[14px] px-2.5 pt-3 pb-3.5 min-h-[134px] sm:min-h-[144px] flex flex-col items-center justify-between shadow-[0_2px_10px_rgba(13,14,18,0.04)] border transition-all duration-150 ${
-                  isSelected
-                    ? 'border-[#DC1E2D] ring-1 ring-[#DC1E2D]'
-                    : 'border-black/[0.04] hover:border-black/15'
-                }`}
-              >
-                <span className="w-full text-[12.5px] font-semibold text-[#0D0E12] leading-[1.2] text-center line-clamp-2 min-h-[30px] flex items-center justify-center">
-                  {brand.name}
-                </span>
+        <div
+          ref={brandTrackRef}
+          onScroll={handleBrandScroll}
+          role="region"
+          aria-label="Swipe horizontally to browse brands"
+          className="w-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar touch-pan-x"
+        >
+          {OPTION2_BRAND_PAGES.map((pageBrands, pageIdx) => (
+            <div
+              key={`brand-page-${pageIdx}`}
+              className="w-full shrink-0 snap-start snap-always grid grid-cols-3 gap-2.5"
+            >
+              {pageBrands.map((brand, idx) => {
+                const isSelected = selectedBrand === brand.id;
+                return (
+                  <motion.button
+                    key={brand.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: idx * 0.04,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => onSelectBrand(brand)}
+                    aria-label={brand.name}
+                    className={`bg-white rounded-[14px] px-2.5 pt-3 pb-3.5 min-h-[134px] sm:min-h-[144px] flex flex-col items-center justify-between shadow-[0_2px_10px_rgba(13,14,18,0.04)] border transition-all duration-150 ${
+                      isSelected
+                        ? 'border-[#DC1E2D] ring-1 ring-[#DC1E2D]'
+                        : 'border-black/[0.04] hover:border-black/15'
+                    }`}
+                  >
+                    <span className="w-full text-[12.5px] font-semibold text-[#0D0E12] leading-[1.2] text-center line-clamp-2 min-h-[30px] flex items-center justify-center">
+                      {brand.name}
+                    </span>
 
-                <div className="flex-1 w-full flex items-center justify-center pt-1.5">
-                  {brand.image ? (
-                    <div className="w-full max-w-[92px] h-[74px] flex items-center justify-center overflow-hidden">
-                      <img
-                        src={brand.image}
-                        alt={brand.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain"
-                      />
+                    <div className="flex-1 w-full flex items-center justify-center pt-1.5">
+                      {brand.image ? (
+                        <div className="w-full max-w-[92px] h-[74px] flex items-center justify-center overflow-hidden">
+                          <img
+                            src={brand.image}
+                            alt={brand.name}
+                            referrerPolicy="no-referrer"
+                            draggable={false}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-full flex items-center justify-center px-0.5">
+                          <BrandLogo id={brand.id} active={false} />
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="w-full flex items-center justify-center px-0.5">
-                      <BrandLogo id={brand.id} active={false} />
-                    </div>
-                  )}
-                </div>
-              </motion.button>
+                  </motion.button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        {/* 4 horizontal swipe indicator dots below Shop By Brand */}
+        <div
+          className="mt-3.5 flex items-center justify-center gap-2"
+          role="tablist"
+          aria-label="Brand pages"
+        >
+          {OPTION2_BRAND_PAGES.map((_, pageIdx) => {
+            const isActive = activeBrandPage === pageIdx;
+            return (
+              <button
+                key={`brand-dot-${pageIdx}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`Show brands page ${pageIdx + 1}`}
+                onClick={() => handleDotClick(pageIdx)}
+                className={`h-[7px] rounded-full transition-all duration-200 ${
+                  isActive
+                    ? 'w-5 bg-[#DC1E2D]'
+                    : 'w-[7px] bg-[#D1D5DB] hover:bg-[#9CA3AF]'
+                }`}
+              />
             );
           })}
         </div>

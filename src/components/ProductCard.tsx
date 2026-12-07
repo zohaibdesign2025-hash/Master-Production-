@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Heart, Package, Plus } from 'lucide-react';
+import { Check, Heart, Minus, Package, Plus } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Product, ProductBadge } from '../data/homepageData';
 import type { DesignOption } from './MobileHeader';
@@ -9,8 +9,10 @@ interface ProductCardProps {
   variant: DesignOption;
   index?: number;
   isFavorite: boolean;
+  cartQuantity?: number;
   onToggleFavorite: (id: string) => void;
   onAddToCart: (product: Product) => void;
+  onUpdateCartQty?: (id: string, delta: number) => void;
   onOpenProduct: (product: Product) => void;
 }
 
@@ -32,8 +34,10 @@ export function ProductCard({
   variant,
   index = 0,
   isFavorite,
+  cartQuantity = 0,
   onToggleFavorite,
   onAddToCart,
+  onUpdateCartQty,
   onOpenProduct,
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
@@ -227,53 +231,92 @@ export function ProductCard({
           )}
         </div>
 
-        <motion.button
-          type="button"
-          whileTap={product.inStock ? { scale: 0.85 } : undefined}
-          transition={{ type: 'spring', stiffness: 500, damping: 24 }}
-          onClick={handleAdd}
-          disabled={!product.inStock}
-          aria-label={
-            product.inStock
-              ? `Add ${product.name} to cart`
-              : `${product.name} is out of stock`
-          }
-          className={`flex items-center justify-center shrink-0 rounded-full transition-colors duration-150 ${
-            isOpt3 ? 'w-8 h-8' : 'w-7 h-7'
-          } ${
-            !product.inStock
-              ? 'bg-[#EAECEF] text-[#9CA3AF] cursor-not-allowed'
-              : justAdded
-              ? 'bg-[#0D0E12] text-white'
-              : 'bg-[#DC1E2D] hover:bg-[#C11624] text-white shadow-[0_3px_10px_rgba(220,30,45,0.22)]'
-          }`}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            {justAdded ? (
-              <motion.span
-                key="check"
-                initial={{ scale: 0.5, opacity: 0, rotate: -30 }}
-                animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                exit={{ scale: 0.5, opacity: 0 }}
-                transition={{ duration: 0.16 }}
-                className="flex items-center justify-center"
-              >
-                <Check className="w-[14px] h-[14px]" strokeWidth={2.5} />
-              </motion.span>
-            ) : (
-              <motion.span
-                key="plus"
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.6, opacity: 0 }}
-                transition={{ duration: 0.14 }}
-                className="flex items-center justify-center"
-              >
-                <Plus className="w-[15px] h-[15px]" strokeWidth={2.4} />
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </motion.button>
+        {cartQuantity > 0 && product.inStock && onUpdateCartQty ? (
+          <motion.div
+            key="qty-stepper"
+            initial={{ scale: 0.86, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+            className="h-7 px-1 rounded-full bg-white shadow-[0_2px_10px_rgba(13,14,18,0.14)] border border-black/[0.08] flex items-center gap-1 shrink-0"
+          >
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.85 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onUpdateCartQty(product.id, -1);
+              }}
+              aria-label={`Decrease quantity of ${product.name}`}
+              className="w-5 h-5 rounded-full flex items-center justify-center text-[#0D0E12] hover:bg-[#F3F4F6] transition-colors"
+            >
+              <Minus className="w-3 h-3" strokeWidth={2.2} />
+            </motion.button>
+            <span className="min-w-[14px] text-center text-[11.5px] font-bold text-[#0D0E12] tabular-nums select-none">
+              {cartQuantity}
+            </span>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.85 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddToCart(product);
+              }}
+              aria-label={`Increase quantity of ${product.name}`}
+              className="w-5 h-5 rounded-full flex items-center justify-center text-[#0D0E12] hover:bg-[#DC1E2D] hover:text-white transition-colors"
+            >
+              <Plus className="w-3 h-3" strokeWidth={2.2} />
+            </motion.button>
+          </motion.div>
+        ) : (
+          <motion.button
+            type="button"
+            whileTap={product.inStock ? { scale: 0.85 } : undefined}
+            transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+            onClick={handleAdd}
+            disabled={!product.inStock}
+            aria-label={
+              product.inStock
+                ? `Add ${product.name} to cart`
+                : `${product.name} is out of stock`
+            }
+            className={`flex items-center justify-center shrink-0 rounded-full transition-colors duration-150 ${
+              isOpt3 ? 'w-8 h-8' : 'w-7 h-7'
+            } ${
+              !product.inStock
+                ? 'bg-[#EAECEF] text-[#9CA3AF] cursor-not-allowed'
+                : justAdded
+                ? 'bg-[#0D0E12] text-white'
+                : 'bg-[#DC1E2D] hover:bg-[#C11624] text-white shadow-[0_3px_10px_rgba(220,30,45,0.22)]'
+            }`}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {justAdded ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.5, opacity: 0, rotate: -30 }}
+                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                  exit={{ scale: 0.5, opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                  className="flex items-center justify-center"
+                >
+                  <Check className="w-[14px] h-[14px]" strokeWidth={2.5} />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="plus"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className="flex items-center justify-center"
+                >
+                  <Plus className="w-[15px] h-[15px]" strokeWidth={2.4} />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        )}
       </div>
     </motion.article>
   );

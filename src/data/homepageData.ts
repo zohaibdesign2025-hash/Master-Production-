@@ -978,6 +978,38 @@ export const OPTION2_LISTING_PRODUCTS: Product[] = [
   ...OPTION2_EXTRA_CATALOG_PRODUCTS,
 ];
 
+const byIds = (ids: readonly string[]): Product[] =>
+  ids
+    .map((id) => OPTION2_LISTING_PRODUCTS.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+
+export const OPTION2_NEW_ITEMS_PRODUCTS: Product[] = byIds([
+  'mp-4892',
+  'mp-4995',
+  'mp-4682',
+  'mp-4962',
+  'mp-4894',
+  'mp-4890',
+]);
+
+export const OPTION2_BEST_SELLER_PRODUCTS: Product[] = byIds([
+  'mp-4859',
+  'mp-5523',
+  'mp-3528',
+  'mp-5538',
+  'mp-4464',
+  'mp-825',
+]);
+
+export const OPTION2_NEW_ARRIVALS_CAROUSEL_PRODUCTS: Product[] = byIds([
+  'mp-4465',
+  'mp-4032',
+  'mp-4990',
+  'mp-1205',
+  'mp-679',
+  'mp-1128',
+]);
+
 export const OPTION2_PDP_FEATURED_PRODUCT: Product = OPTION2_LATEST_PRODUCTS[0];
 
 export const OPTION2_CATEGORIES: CategoryItem[] = [
@@ -1061,10 +1093,10 @@ export const OPTION2_BRANDS: BrandItem[] = [
       'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/1010/MM-200x200.jpg',
   },
   {
-    id: 'amazon-echo',
-    name: 'Amazon Echo',
+    id: 'lian-li',
+    name: 'Lian-Li',
     image:
-      'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/1008/amazon%20echo-200x200.jpg',
+      'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/1009/lianli-200x200.jpg',
   },
   {
     id: 'razer',
@@ -1077,6 +1109,12 @@ export const OPTION2_BRANDS: BrandItem[] = [
     name: 'Redragon',
     image:
       'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/1010/Redragon-200x200.jpg',
+  },
+  {
+    id: 'msi',
+    name: 'MSI',
+    image:
+      'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/brands/msi-200x200.jpg',
   },
   {
     id: 'amd',
@@ -1097,10 +1135,10 @@ export const OPTION2_BRANDS: BrandItem[] = [
       'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/brands/ogimg-logo-200x200.png',
   },
   {
-    id: 'lian-li',
-    name: 'Lian-Li',
+    id: 'amazon-echo',
+    name: 'Amazon Echo',
     image:
-      'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/1009/lianli-200x200.jpg',
+      'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/1008/amazon%20echo-200x200.jpg',
   },
   {
     id: 'logitech',
@@ -1113,12 +1151,6 @@ export const OPTION2_BRANDS: BrandItem[] = [
     name: 'Corsair',
     image:
       'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/brands/corsair-200x200.jpg',
-  },
-  {
-    id: 'msi',
-    name: 'MSI',
-    image:
-      'https://s3.eu-central-2.wasabisys.com/masterproductionsbh2026/cache/catalog/brands/msi-200x200.jpg',
   },
 ];
 
